@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#12345a">
+  <meta name="description" content="Gestion financière scolaire - application locale et synchronisable">
+  <title>Gestion financière scolaire</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">GFS</div><div><strong>Gestion financière scolaire</strong><small>© 2026 Amadou Top</small></div></div>
+  <div class="top-actions"><span id="connection" class="status offline">Hors ligne / local</span><button id="syncBtn" class="secondary">Synchroniser</button><button id="backupBtn" class="secondary">Sauvegarde</button></div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="school-mini"><strong id="schoolNameSide">Mon établissement</strong><small id="schoolYearSide">Année scolaire</small></div>
+    <nav id="nav">
+      <button class="nav-item active" data-page="dashboard">▦ Tableau de bord</button>
+      <button class="nav-item" data-page="school">⌂ Établissement</button>
+      <button class="nav-item" data-page="students">♙ Élèves & classes</button>
+      <button class="nav-item" data-page="payments">＋ Inscriptions & paiements</button>
+      <button class="nav-item" data-page="income">↗ Autres recettes</button>
+      <button class="nav-item" data-page="expenses">↘ Dépenses</button>
+      <button class="nav-item" data-page="reports">▤ Rapports</button>
+      <button class="nav-item" data-page="settings">⚙ Paramètres & données</button>
+    </nav>
+    <div class="sidebar-foot">Version 1.0.0<br>Développé par Amadou Top<br><a href="mailto:topcours@gmail.com">topcours@gmail.com</a></div>
+  </aside>
+  <main id="main" class="main">
+    <section id="page-dashboard" class="page active">
+      <div class="page-head"><div><p class="eyebrow">VUE GÉNÉRALE</p><h1>Tableau de bord</h1><p class="muted">Situation financière de l'établissement</p></div><button class="primary" data-goto="payments">＋ Nouveau paiement</button></div>
+      <div class="stats">
+        <article class="stat"><span>Recettes encaissées</span><strong id="statIncome">0 FCFA</strong><small>Inscriptions + autres recettes</small></article>
+        <article class="stat"><span>Dépenses</span><strong id="statExpense">0 FCFA</strong><small>Total enregistré</small></article>
+        <article class="stat highlight"><span>Solde disponible</span><strong id="statBalance">0 FCFA</strong><small>Recettes - dépenses</small></article>
+        <article class="stat"><span>Élèves inscrits</span><strong id="statStudents">0</strong><small id="statClasses">0 classe</small></article>
+      </div>
+      <div class="two-col">
+        <article class="panel"><div class="panel-head"><h2>Dernières opérations</h2><button class="text-btn" data-goto="reports">Voir les rapports</button></div><div id="recentList" class="table-wrap"></div></article>
+        <article class="panel"><h2>Répartition financière</h2><div class="chart-wrap"><canvas id="financeChart" width="420" height="260"></canvas></div><div class="legend"><span><i class="dot green"></i> Recettes</span><span><i class="dot red"></i> Dépenses</span></div></article>
+      </div>
+      <p class="notice">Mode hybride : les opérations sont d'abord enregistrées sur cet appareil. Configurez Supabase dans Paramètres pour synchroniser plusieurs appareils.</p>
+    </section>
+
+    <section id="page-school" class="page">
+      <div class="page-head"><div><p class="eyebrow">CONFIGURATION</p><h1>Établissement</h1><p class="muted">Identité utilisée sur les reçus et rapports.</p></div></div>
+      <article class="panel"><form id="schoolForm" class="form-grid">
+        <label class="span2">Nom de l'établissement<input name="name" required placeholder="École élémentaire ..."></label>
+        <label>Académie / IA<input name="ia" placeholder="IA Diourbel"></label><label>IEF<input name="ief" placeholder="IEF Mbacké"></label>
+        <label>Adresse<input name="address"></label><label>Téléphone<input name="phone"></label>
+        <label>Directeur<input name="director"></label><label>Année scolaire<input name="year" placeholder="2026-2027"></label>
+        <label class="span2">Email<input name="email" type="email"></label>
+        <div class="span2"><button class="primary">Enregistrer les informations</button></div>
+      </form></article>
+    </section>
+
+    <section id="page-students" class="page">
+      <div class="page-head"><div><p class="eyebrow">SCOLARITÉ</p><h1>Élèves & classes</h1><p class="muted">Répertoire des élèves de l'établissement.</p></div><button class="primary" id="addStudentBtn">＋ Ajouter un élève</button></div>
+      <article class="panel"><div class="toolbar"><input id="studentSearch" placeholder="Rechercher un élève..."><select id="classFilter"><option value="">Toutes les classes</option></select><button class="secondary" id="exportStudents">Exporter CSV</button></div><div id="studentsTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="page-payments" class="page">
+      <div class="page-head"><div><p class="eyebrow">ENCAISSEMENTS</p><h1>Inscriptions & paiements</h1><p class="muted">Enregistrer les versements et suivre les restes à payer.</p></div><button class="primary" id="addPaymentBtn">＋ Enregistrer un paiement</button></div>
+      <article class="panel"><div class="toolbar"><input id="paymentSearch" placeholder="Rechercher un élève..."><button class="secondary" id="exportPayments">Exporter CSV</button></div><div id="paymentsTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="page-income" class="page">
+      <div class="page-head"><div><p class="eyebrow">ENCAISSEMENTS</p><h1>Autres recettes</h1><p class="muted">Dons, subventions et autres entrées d'argent.</p></div><button class="primary" id="addIncomeBtn">＋ Nouvelle recette</button></div>
+      <article class="panel"><div class="toolbar"><input id="incomeSearch" placeholder="Rechercher une recette..."><button class="secondary" id="exportIncome">Exporter CSV</button></div><div id="incomeTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="page-expenses" class="page">
+      <div class="page-head"><div><p class="eyebrow">DÉCAISSEMENTS</p><h1>Dépenses</h1><p class="muted">Enregistrer les dépenses et leurs justificatifs.</p></div><button class="primary" id="addExpenseBtn">＋ Nouvelle dépense</button></div>
+      <article class="panel"><div class="toolbar"><input id="expenseSearch" placeholder="Rechercher une dépense..."><button class="secondary" id="exportExpenses">Exporter CSV</button></div><div id="expensesTable" class="table-wrap"></div></article>
+    </section>
+
+    <section id="page-reports" class="page">
+      <div class="page-head"><div><p class="eyebrow">ÉTATS FINANCIERS</p><h1>Rapports</h1><p class="muted">Bilan global et impression de la situation.</p></div><button class="primary" id="printReport">Imprimer / PDF</button></div>
+      <div id="reportContent" class="panel report-paper"></div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="page-head"><div><p class="eyebrow">CONFIGURATION</p><h1>Paramètres & données</h1><p class="muted">Sauvegarde locale et synchronisation cloud.</p></div></div>
+      <div class="settings-grid">
+        <article class="panel"><h2>Sauvegarde et restauration</h2><p class="muted">Exporter toutes les données dans un fichier JSON. Conservez une copie sur une clé USB ou un espace sécurisé.</p><div class="button-row"><button class="primary" id="exportBackup">Télécharger une sauvegarde</button><label class="secondary file-button">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div><p id="backupMessage" class="small muted"></p></article>
+        <article class="panel"><h2>Synchronisation en ligne (Supabase)</h2><p class="muted">Pour partager les données entre appareils, créez un projet Supabase puis renseignez son URL et sa clé publique (anon key). N'utilisez jamais la clé service_role dans le navigateur.</p><form id="cloudForm" class="stack-form"><label>URL du projet<input name="url" placeholder="https://xxxx.supabase.co"></label><label>Clé publique anon<input name="key" placeholder="eyJ..."></label><div class="button-row"><button class="primary">Enregistrer la configuration</button><button type="button" class="secondary" id="testCloud">Tester</button></div></form><p id="cloudMessage" class="small muted"></p></article>
+        <article class="panel"><h2>Classes disponibles</h2><div id="classChips" class="chips"></div><form id="classForm" class="inline-form"><input name="className" placeholder="Nouvelle classe" required><button class="secondary">Ajouter</button></form></article>
+        <article class="panel"><h2>À propos</h2><p><strong>GESTION FINANCIÈRE SCOLAIRE</strong><br>Version 1.0.0<br>© 2026 Amadou Top<br>Développé par Amadou Top<br><a href="mailto:topcours@gmail.com">topcours@gmail.com</a></p><p class="small muted">Application web progressive. Les données locales restent sur cet appareil jusqu'à sauvegarde ou synchronisation.</p></article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="recordDialog"><form id="recordForm" method="dialog"><div class="dialog-head"><h2 id="dialogTitle">Nouvelle opération</h2><button type="button" class="icon-btn" id="closeDialog">✕</button></div><div id="dialogFields" class="form-grid"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Annuler</button><button type="submit" class="primary">Enregistrer</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer class="mobile-footer">© 2026 Amadou Top · Gestion financière scolaire · v1.0.0</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>

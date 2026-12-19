@@ -1,0 +1,17 @@
+{
+  "name": "Gestion financière scolaire",
+  "short_name": "GFS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#12345a",
+  "description": "Gestion financière scolaire locale et synchronisable",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
